@@ -49,7 +49,7 @@ Tidak ada API model bahasa pihak ketiga. Keterbatasan dan angka kinerja yang juj
 
 Berkas model tidak disimpan di Git biasa karena besar. Salinan lengkap tersedia di Google Drive tim (akses: `capstone@student.devacademy.id` sebagai pemirsa):
 
-**Tautan unduh model: `https://drive.google.com/file/d/1KIamAWIPoa4CKuo4jsxQZsO_uzxPyDsd/view?usp=sharing`**
+**Tautan unduh model: https://drive.google.com/file/d/1KIamAWIPoa4CKuo4jsxQZsO_uzxPyDsd/view?usp=sharing**
 
 | Berkas | Fungsi | Ukuran | Letakkan di | Dimuat oleh |
 |---|---|---|---|---|
