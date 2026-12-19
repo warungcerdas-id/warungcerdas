@@ -40,6 +40,10 @@ def overlap(a: tuple, b: tuple) -> float:
     return w * h / min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
 
 
+# Jumlah jendela maksimal per foto. Makin kecil makin cepat (hosting lemah), tetapi hitungan jumlah makin kasar.
+MAX_WINDOWS = int(os.environ.get("PHOTO_MAX_WINDOWS", "48"))
+
+
 def count_windows(size: tuple[int, int]) -> list[tuple[int, int, int, int]]:
     """Jendela geser dua ukuran (tinggi 40% dan 28% sisi pendek foto, rasio 0,8) untuk menghitung barang sejenis.
     shortcut: hanya cocok untuk barang yang tingginya sekitar 25-40% foto; barang lebih kecil/besar terhitung kurang tepat."""
@@ -56,9 +60,9 @@ def count_windows(size: tuple[int, int]) -> list[tuple[int, int, int, int]]:
             for y in range(0, h - win_h + 1, max(1, int(win_h * stride))):
                 for x in range(0, w - win_w + 1, max(1, int(win_w * stride))):
                     out.append((x, y, x + win_w, y + win_h))
-        if len(out) <= 48:
+        if len(out) <= MAX_WINDOWS:
             return out
-    return out[:48]
+    return out[:MAX_WINDOWS]
 
 
 class PhotoModel:

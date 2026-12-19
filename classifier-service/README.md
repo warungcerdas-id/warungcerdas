@@ -1,22 +1,3 @@
-# WarungCerdas · classifier-service (model AI buatan tim)
-
-Layanan AI yang **dilatih sendiri oleh tim** (tanpa API model pihak ketiga) untuk proyek WarungCerdas, Capstone Asah 2026, tim A26-CS184. Berisi tiga model:
-
-| Bagian | Fungsi | Folder |
-|---|---|---|
-| Saran kategori dan satuan | Dari nama produk ketik, sarankan kategori dan satuan (TF-IDF + model linear) | `app/`, `train.py` |
-| Pengenal foto produk | Mengenali dan menghitung barang di foto rak (DINOv2-small ONNX + galeri foto, sekitar 47 produk) | `app/photo.py`, `photo/` |
-| Pembaca Catat cepat | Memberi label tiap kata pada kalimat ("telur 2 kilo, kopi 3"); bobotnya dipakai langsung di browser oleh `frontend` | `catat/` |
-
-Semua data latih bersifat **simulasi** atau foto milik tim. Layanan ini dipanggil oleh `backend`, tidak langsung oleh frontend.
-
-- Layanan yang berjalan: https://ai.asah.anthony.web.id (`/health`, `/photo/health`)
-- Panduan melatih ulang: `docs/LATIH_ULANG.md`
-- Folder `feedback/` sengaja kosong di GitHub: tempat koreksi pengguna terkumpul di server (berisi foto dan catatan uji, tidak dipublikasikan).
-- Berkas `model/photo/backbone.onnx` berukuran sekitar 84 MB (di bawah batas 100 MB GitHub).
-
----
-
 # Layanan Saran Kategori & Satuan (README AI)
 
 Model teks buatan tim sendiri (tanpa API model pihak ketiga) yang menyarankan **kategori** dan **satuan** saat Pak Dede menambah produk baru. Saran hanya usulan: Pak Dede bisa mengubahnya, dan bila layanan mati atau tidak yakin, formulir tetap bisa diisi manual.
@@ -113,7 +94,7 @@ Deploy: `Dockerfile` siap pakai (Hugging Face Space bertipe Docker, atau Render)
 
 # Pengenal Foto Produk (model tim, bagian kedua layanan ini)
 
-Melengkapi detektor foto milik Hafiz (`ai-service/`, YOLO11s, hanya 8 SKU). Detektor itu **tidak mengenal produk di luar 8 SKU** dan akan menebak produk terdekat (contoh nyata: foto Pepsodent dijawab "Mie Goreng"). Model tim ini dilatih dari foto produk Toko Dede dan dipakai sebagai pendamping; backend menggabungkan keduanya (`backend/src/utils/scanFusion.ts`).
+Melengkapi detektor foto milik Hafiz (YOLO11s, hanya 8 SKU; berjalan terpisah di Hugging Face Space). Detektor itu **tidak mengenal produk di luar 8 SKU** dan akan menebak produk terdekat (contoh nyata: foto Pepsodent dijawab "Mie Goreng"). Model tim ini dilatih dari foto produk Toko Dede dan dipakai sebagai pendamping; backend menggabungkan keduanya (`backend/src/utils/scanFusion.ts`).
 
 ## Cara kerja
 1. Foto dibuat persegi (diberi bingkai abu-abu, tidak dipotong) dan diubah ke 224×224.

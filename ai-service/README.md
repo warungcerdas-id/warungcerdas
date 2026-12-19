@@ -2,7 +2,8 @@
 
 Layanan REST API yang **mendeteksi dan menghitung produk dari foto** rak warung memakai model YOLO11s (format ONNX). Dipakai fitur *Hitung dari foto* sebagai salah satu dari dua pengenal; pengenal kedua adalah model buatan tim di folder `classifier-service`.
 
-- **Layanan yang berjalan (Hugging Face Space):** https://ali1618-warungcerdas-sku-detector.hf.space
+- Dipanggil oleh backend lewat `AI_VISION_URL` (Hugging Face Space).
+- **Layanan terpisah lama (Hugging Face Space):** https://ali1618-warungcerdas-sku-detector.hf.space
 - **Bagian dari proyek:** Capstone Asah 2026, tim A26-CS184 (folder lain di repositori ini: `frontend`, `backend`, `classifier-service`, `data-science`; lihat [README utama](../README.md)).
 
 ## Produk yang dikenali (8 SKU)

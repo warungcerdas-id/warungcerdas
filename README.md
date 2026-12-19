@@ -14,8 +14,8 @@ Capstone Asah 2026 (Dicoding x GoTo), tim **A26-CS184**. Seluruh data contoh ada
 |---|---|---|
 | [`frontend/`](frontend) | Aplikasi web: kasir, stok, rekap, hitung dari foto, asisten, dasbor. Termasuk pembaca *Catat cepat* yang berjalan di browser | React 19, Vite 7, Tailwind 4 |
 | [`backend/`](backend) | REST API: transaksi kasir tanpa dobel, stok FEFO per batch, rekap, ekspor, jembatan ke layanan AI | Express 5, TypeScript, MySQL/MariaDB |
-| [`classifier-service/`](classifier-service) | Model AI buatan tim: saran kategori dan satuan, pengenal foto produk, pembaca Catat cepat | FastAPI, scikit-learn, ONNX Runtime |
-| [`ai-service/`](ai-service) | Detektor foto 8 produk (YOLO11s) yang berjalan di Hugging Face Space | FastAPI, ONNX Runtime, OpenCV |
+| [`classifier-service/`](classifier-service) | Layanan AI tim: saran kategori dan satuan, pengenal foto produk, pembaca Catat cepat | FastAPI, scikit-learn, ONNX Runtime |
+| [`ai-service/`](ai-service) | Detektor foto 8 produk (YOLO11s) sebagai layanan terpisah (Hugging Face Space) | FastAPI, ONNX Runtime, OpenCV |
 | [`data-science/`](data-science) | Dataset simulasi, kamus data, notebook analisis | Python, pandas, Jupyter |
 
 Tiap folder punya README sendiri (fitur, cara menjalankan, struktur, pengujian). Mulai dari sana sesuai kebutuhan.
@@ -26,9 +26,9 @@ Tiap folder punya README sendiri (fitur, cara menjalankan, struktur, pengujian).
 Browser (frontend)
    |  REST + login (JWT)
    v
-backend  ----------------------+--> classifier-service   (saran kategori/satuan, foto model tim)
-   |                           |
-   v                           +--> ai-service           (detektor foto, Hugging Face)
+backend  -------------------------> classifier-service   (saran kategori/satuan, model foto tim)
+   |
+   v
 MySQL / MariaDB
 ```
 
@@ -41,7 +41,7 @@ MySQL / MariaDB
 1. **Saran kategori dan satuan** dari nama produk (TF-IDF + model linear).
 2. **Pengenal foto produk** (DINOv2-small ONNX dan galeri foto toko, sekitar 47 produk).
 3. **Pembaca Catat cepat** (pelabelan kata: barang, jumlah, satuan), bobotnya berjalan langsung di browser.
-4. **Detektor foto 8 produk** (YOLO11s) oleh anggota tim, di folder `ai-service`.
+4. **Detektor foto 8 produk** (YOLO11s) oleh anggota tim. Berjalan sebagai layanan terpisah (`ai-service/`, Hugging Face Space); backend memanggilnya lewat `AI_VISION_URL`.
 
 Tidak ada API model bahasa pihak ketiga. Keterbatasan dan angka kinerja yang jujur ada di `classifier-service/README.md`.
 
@@ -49,7 +49,7 @@ Tidak ada API model bahasa pihak ketiga. Keterbatasan dan angka kinerja yang juj
 
 Berkas model tidak disimpan di Git biasa karena besar. Salinan lengkap tersedia di Google Drive tim (akses: `capstone@student.devacademy.id` sebagai pemirsa):
 
-**Tautan unduh model: `[TAUTAN GOOGLE DRIVE DIISI TIM SEBELUM PENGUMPULAN]`**
+**Tautan unduh model: `https://drive.google.com/file/d/1KIamAWIPoa4CKuo4jsxQZsO_uzxPyDsd/view?usp=sharing`**
 
 | Berkas | Fungsi | Ukuran | Letakkan di | Dimuat oleh |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ Berkas model tidak disimpan di Git biasa karena besar. Salinan lengkap tersedia 
 | `catatModel.json` | Pembaca *Catat cepat* (pelabelan kata), berjalan di browser | 1,2 MB | `frontend/src/features/kasir/lib/catatModel.json` | Frontend (`import`) |
 | `warung_yolo11s_best.onnx` | Detektor foto 8 produk (YOLO11s) | 38 MB | `ai-service/models/warung_yolo11s_best.onnx` | `ai-service/service/inference.py` (ONNX Runtime) |
 
-Salinan model yang sama sudah ikut di repositori ini, jadi **menjalankan dari ZIP repositori tidak perlu mengunduh apa pun**. Tautan Drive disediakan sebagai cadangan dan untuk melatih ulang. Kode pelatihan: `classifier-service/train.py` (teks), `classifier-service/photo/build_model.py` (foto), `classifier-service/catat/latih.py` (Catat cepat), dan `ai-service/` untuk detektor (model dilatih oleh anggota tim di luar repositori; hanya hasil ONNX yang disertakan). Cara melatih ulang: `classifier-service/docs/LATIH_ULANG.md`.
+Salinan model yang sama sudah ikut di repositori ini, jadi **menjalankan dari ZIP repositori tidak perlu mengunduh apa pun**. Tautan Drive disediakan sebagai cadangan dan untuk melatih ulang. Kode pelatihan: `classifier-service/train.py` (teks), `classifier-service/photo/build_model.py` (foto), `classifier-service/catat/latih.py` (Catat cepat), dan untuk detektor YOLO hanya hasil ONNX yang disertakan (pelatihannya dilakukan anggota tim di luar repositori, skrip pelatihan belum disertakan; kode penjalannya `ai-service/service/inference.py`). Cara melatih ulang: `classifier-service/docs/LATIH_ULANG.md`.
 
 ## Petunjuk setup environment
 
@@ -66,10 +66,10 @@ Salinan model yang sama sudah ikut di repositori ini, jadi **menjalankan dari ZI
 
 | Bagian | Berkas template | Variabel penting |
 |---|---|---|
-| `backend/` | `backend/.env.example` | `DATABASE_URL` (`mysql://user:sandi@host:3306/db`), `JWT_SECRET`, `CORS_ORIGIN`, `AI_SERVICE_URL`, `AI_API_KEY`, `AI_VISION_CONF` (opsional), `OWNER_PASSWORD` (hanya saat `pnpm seed`) |
+| `backend/` | `backend/.env.example` | `DATABASE_URL` (`mysql://user:sandi@host:3306/db`), `JWT_SECRET`, `CORS_ORIGIN`, `AI_SERVICE_URL` (layanan AI tim), `AI_API_KEY`, `AI_VISION_CONF` (opsional), `AI_VISION_URL` (opsional, bawaan Space detektor), `OWNER_PASSWORD` (hanya saat `pnpm seed`) |
 | `frontend/` | `frontend/.env.example` | `VITE_USE_MOCK` (`true` = tampilan saja tanpa server), `VITE_API_BASE_URL` |
 | `classifier-service/` | `classifier-service/.env.example` | `AI_API_KEY` (harus sama dengan backend) |
-| `ai-service/` | tidak ada | tanpa kredensial |
+| `ai-service/` | tidak ada | tanpa kredensial (arsip layanan detektor terpisah) |
 
 Langkah: buat database kosong di MySQL (`CREATE DATABASE warungcerdas CHARACTER SET utf8mb4;`), salin tiap `.env.example` menjadi `.env`, isi nilainya, lalu ikuti bagian di bawah. Jangan pernah meng-commit berkas `.env` (sudah ada di `.gitignore`).
 

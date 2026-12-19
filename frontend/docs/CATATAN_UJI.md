@@ -2,7 +2,18 @@
 
 Diperbarui 17 Des 2026. Semua data yang dipakai adalah **data simulasi** tim.
 
-## 1. Uji otomatis (dijalankan 17 Des 2026)
+## 0. Hasil uji ulang 19 Des 2026 (dijalankan di laptop tim)
+
+| Bagian | Perintah | Hasil |
+|---|---|---|
+| Frontend, logika | `npm test` | **41 tes lulus**, 0 gagal |
+| Frontend, alur di browser (Chromium, data tiruan) | `node tests/e2e/kasir.e2e.mjs` dan `fitur.e2e.mjs` | Kasir **24/24**, fitur **35/35**, galat halaman 0 |
+| Layanan AI (teks dan foto) | `pytest -q tests` (Python 3.12) | **21 tes lulus** |
+| Backend | `pnpm test` | **Tidak dijalankan ulang** pada 19 Des (MySQL lokal belum terpasang di laptop ini). Hasil terakhir 17 Des: 23 tes lulus |
+
+Bagian 1 sampai 5 di bawah adalah catatan 17 Des; angka tes di sana sudah digantikan tabel ini.
+
+## 1. Uji otomatis (catatan 17 Des) (dijalankan 17 Des 2026)
 
 | Bagian | Perintah | Hasil |
 |---|---|---|

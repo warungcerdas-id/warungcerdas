@@ -230,3 +230,24 @@ async def photo_feedback(
         names[cls] = {"display": label, "catalog": label}
         names_path.write_text(json.dumps(names, ensure_ascii=False, indent=1), encoding="utf8")
     return {"saved": True, "class": cls or None, "files": len(saved), "used_for_training": folder == cls}
+
+
+def _warm():
+    """Muat kedua model foto dan jalankan satu tebakan percobaan saat layanan menyala, supaya foto pertama tidak menunggu pemuatan.
+    Berjalan di latar belakang; gagal tidak masalah (model dimuat saat dipakai)."""
+    try:
+        import io
+
+        from PIL import Image
+
+        buf = io.BytesIO()
+        Image.new("RGB", (320, 240), (128, 128, 128)).save(buf, "JPEG")
+        photo_model()
+    except Exception:
+        pass
+
+
+if os.environ.get("WARM_MODELS", "0") == "1":  # bawaan mati: di hosting bersama, memuat dua model sekaligus saat menyala bisa membuat layanan time out
+    import threading
+
+    threading.Thread(target=_warm, daemon=True).start()

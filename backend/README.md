@@ -1,12 +1,10 @@
 # WarungCerdas - Backend REST API
 
-Layanan backend REST API untuk aplikasi kasir (*Point of Sale*) dan manajemen stok berbasis *batch* kedaluwarsa **WarungCerdas**. Bagian dari proyek WarungCerdas (Capstone Asah 2026, tim A26-CS184; folder lain: `frontend`, `classifier-service`, `ai-service`, `data-science`; lihat [README utama](../README.md)). Dirancang untuk menangani pencatatan transaksi harian warung kelontong dengan toleransi jaringan tidak stabil, pelacakan stok *First-Expired, First-Out* (FEFO), serta integrasi saran kategori berbasis AI.
+Layanan backend REST API untuk aplikasi kasir (*Point of Sale*) dan manajemen stok berbasis *batch* kedaluwarsa **WarungCerdas**. Dirancang untuk menangani pencatatan transaksi harian warung kelontong dengan toleransi jaringan tidak stabil, pelacakan stok *First-Expired, First-Out* (FEFO), serta integrasi saran kategori berbasis AI.
 
 ## Live Deployment & Dokumentasi
 
-- **Production Base URL (cPanel):** `https://api.asah.anthony.web.id/api/v1`
-- **Aplikasi lengkap:** https://asah.anthony.web.id
-- **Penerapan awal (Render, versi lama berbasis PostgreSQL):** `https://warungcerdas-backend.onrender.com`
+- **Production Base URL:** `https://warungcerdas-backend.onrender.com`
 - **Interactive API Playground (Scalar):** [warungcerdas-backend.onrender.com/docs](https://warungcerdas-backend.onrender.com/docs)
 - **Health Check Endpoint:** [warungcerdas-backend.onrender.com/api/v1/health](https://warungcerdas-backend.onrender.com/api/v1/health)
 - **Spesifikasi Kontrak API:** [`docs/api-contract.md`](docs/api-contract.md) | [`docs/openapi.json`](docs/openapi.json)
@@ -26,7 +24,7 @@ Layanan backend REST API untuk aplikasi kasir (*Point of Sale*) dan manajemen st
 - **Database:** MySQL 5.7+ / MariaDB 10.3+ (`mysql2`), cocok untuk cPanel. Waktu disimpan UTC, tanggal harian dihitung WIB (UTC+7)
 - **Validation & Security:** Joi, JSON Web Token (`jsonwebtoken`), `bcryptjs`, CORS
 - **API Documentation:** OpenAPI 3.1, Scalar API Reference
-- **Deployment:** cPanel (Setup Node.js App), lihat `docs/DEPLOY_CPANEL.md`
+- **Deployment:** cPanel (Setup Node.js App), lihat `../docs/DEPLOY_CPANEL.md`
 
 ## Struktur Direktori
 
@@ -67,7 +65,7 @@ backend/
    ```env
    PORT=5000
    NODE_ENV=development
-   DATABASE_URL="mysql://PENGGUNA:SANDI@localhost:3306/warungcerdas"
+   DATABASE_URL="mysql://user:password@localhost:3306/warungcerdas"
    JWT_SECRET="ganti_dengan_secret_key"
    AI_SERVICE_URL="http://localhost:8000"
    AI_API_KEY="ganti_dengan_api_key_ai"
@@ -115,10 +113,5 @@ Menyalakan server di port 5099 dan memakai `DATABASE_URL` dari `.env`. Tes menol
 | `OWNER_PASSWORD` | Kata sandi akun `pakdede` saat seed |
 | `CORS_ORIGIN` | Alamat frontend yang boleh memanggil API (pisahkan dengan koma). Kosong = semua boleh (hanya untuk lokal) |
 | `AI_SERVICE_URL`, `AI_API_KEY` | Layanan saran kategori & satuan (`classifier-service`) |
-| `AI_VISION_URL` | Layanan hitung foto. Bawaan: Space Hugging Face tim `/predict` |
+| `AI_VISION_URL` | Opsional. Kosong = Space detektor milik Hafiz (`https://ali1618-warungcerdas-sku-detector.hf.space`) |
 | `AI_VISION_CONF` | Ambang keyakinan model foto (0,05–0,95). Bawaan 0,50; makin kecil makin banyak barang terdeteksi tetapi makin sering keliru |
-
-## Panduan pemasangan
-- `docs/DEPLOY_CPANEL.md`: memasang tampilan, server, dan layanan AI di hosting cPanel langkah demi langkah (termasuk MySQL, Node.js App, Python App, kunci keamanan, dan pemecahan masalah).
-- `docs/DEPLOY.md`: urutan penerapan umum.
-- `docs/api-contract.md` dan `docs/openapi.json`: kontrak API.

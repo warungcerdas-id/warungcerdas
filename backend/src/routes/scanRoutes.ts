@@ -4,11 +4,12 @@ import { boxesQuery, dedupeDetections, fuse, type FriendDetection, type OwnJudge
 
 const router = Router();
 
-// Layanan deteksi foto (YOLO) di Hugging Face Space. Frontend tidak memanggilnya langsung:
+// Detektor foto (YOLO11s, 8 produk) milik Hafiz, jalan di Hugging Face Space (AI_VISION_URL). Frontend tidak memanggilnya langsung:
 // semua lewat backend supaya hanya pemilik yang sudah login yang bisa memakainya.
-const VISION_URL = (
-  process.env.AI_VISION_URL || 'https://ali1618-warungcerdas-sku-detector.hf.space'
-).replace(/\/$/, '');
+const OWN_URL = (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+const VISION_URL = (process.env.AI_VISION_URL || 'https://ali1618-warungcerdas-sku-detector.hf.space').replace(/\/$/, '');
+// Kunci internal tidak dikirim ke layanan luar.
+const visionHeaders = (extra: Record<string, string> = {}) => extra;
 // Ambang keyakinan model (0-1). Bawaan layanan 0,60 melewatkan banyak foto yang sebenarnya benar; 0,50 dipakai bersama model tim sebagai pemeriksa kedua.
 const VISION_CONF = Number(process.env.AI_VISION_CONF) || 0.5;
 const VISION_TIMEOUT_MS = 40_000; // Space yang tidur bisa butuh 20-30 detik untuk bangun.
@@ -25,8 +26,11 @@ router.use(authenticate);
 
 // Membangunkan Space yang tidur selagi pengguna memilih foto.
 router.get('/health', async (_req, res) => {
+  // Ikut membangunkan model foto tim (tidak ditunggu).
+  fetch(`${OWN_URL}/photo/health`, { headers: ownHeaders(), signal: AbortSignal.timeout(VISION_TIMEOUT_MS) }).catch(() => {});
   try {
     const upstream = await fetch(`${VISION_URL}/health`, {
+      headers: visionHeaders(),
       signal: AbortSignal.timeout(VISION_TIMEOUT_MS),
     });
     const body = (await upstream.json()) as { status?: string; model_loaded?: boolean };
@@ -40,7 +44,6 @@ router.get('/health', async (_req, res) => {
   }
 });
 
-const OWN_URL = (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const OWN_TIMEOUT_MS = 30_000;
 const ownHeaders = (extra: Record<string, string> = {}) => ({ ...extra, 'X-Internal-API-Key': process.env.AI_API_KEY || '' });
 
@@ -48,7 +51,7 @@ async function callDetector(contentType: string, body: Buffer) {
   try {
     const upstream = await fetch(`${VISION_URL}/predict?conf=${VISION_CONF}`, {
       method: 'POST',
-      headers: { 'content-type': contentType },
+      headers: visionHeaders({ 'content-type': contentType }),
       body: new Uint8Array(body),
       signal: AbortSignal.timeout(VISION_TIMEOUT_MS),
     });
@@ -93,9 +96,12 @@ router.post('/', express.raw({ type: () => true, limit: '16mb' }), async (req, r
   }
 
   // Detektor (server jauh, ±3 dtk) dan model tim (foto utuh + hitung) berjalan bersamaan; kotak detektor dinilai sesudahnya.
+  const t0 = Date.now();
+  const timing: Record<string, number> = {};
+  const timed = async <T,>(name: string, job: Promise<T>) => { const r = await job; timing[name] = Date.now() - t0; return r; };
   const [detector, ownWhole] = await Promise.all([
-    callDetector(contentType, req.body),
-    callOwn(contentType, req.body, { count: true }),
+    timed('detektor_ms', callDetector(contentType, req.body)),
+    timed('model_tim_ms', callOwn(contentType, req.body, { count: true })),
   ]);
   if (detector.status === 'invalid') {
     return res.status(400).json({
@@ -106,7 +112,10 @@ router.post('/', express.raw({ type: () => true, limit: '16mb' }), async (req, r
   }
 
   const detections = detector.status === 'ok' ? dedupeDetections((detector.data.detections as FriendDetection[] | undefined) ?? []) : null;
+  const tBoxes = Date.now();
   const ownBoxes = ownWhole && detections?.length ? await callOwn(contentType, req.body, { boxes: boxesQuery(detections), whole: false }) : null;
+  timing.kotak_ms = Date.now() - tBoxes;
+  timing.total_ms = Date.now() - t0;
   const own = ownWhole?.whole ? { whole: ownWhole.whole, boxes: ownBoxes?.boxes ?? [] } : null;
   if (detections === null && own === null) return unavailable(res);
 
@@ -120,6 +129,7 @@ router.post('/', express.raw({ type: () => true, limit: '16mb' }), async (req, r
       items,
       annotated_image_base64: friend.annotated_image_base64 ?? null,
       sources: { detektor: detections ? 'ok' : 'down', model_tim: own ? 'ok' : 'down' },
+      timing,
       notice,
     },
   });
